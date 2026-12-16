@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#0b0b0c">
+	<meta name="description" content="Calculate your adult body mass index and compare WHO and Asia-Pacific BMI categories and weight ranges.">
+	<title>BMI Calculator · Lucky Setiawan</title>
+	<link rel="icon" href="images/favicon.svg">
+	<link rel="stylesheet" href="css/styles.css">
+	<script src="js/bmi.js" defer></script>
+	<script src="js/app.js" defer></script>
+</head>
+<body>
+	<main>
+		<section id="calculator" aria-labelledby="title">
+			<div class="workspace">
+				<header>
+					<h1 id="title">BMI Calculator</h1>
+					<p class="intro">Compare two standards for adult BMI.</p>
+				</header>
+
+				<section class="result" aria-labelledby="result-title">
+					<h2 id="result-title">Your BMI</h2>
+					<output id="bmi" for="weight height" aria-label="BMI in kilograms per square metre" style="--digits: 4">23.9</output>
+					<p id="classification" aria-live="polite"><span class="category overweight">Overweight</span></p>
+					<div id="bmi-scale" role="img" aria-label="Asia-Pacific BMI scale. underweight below 18.5, normal 18.5 to under 23, overweight 23 to under 25, obese 25 or above.">
+						<span id="marker" style="--marker-x: 46.25038261401898cqi"></span>
+						<span class="segment underweight" data-cutoff="18.5" style="flex-grow: 8.5"></span>
+						<span class="segment normal" data-cutoff="23" style="flex-grow: 4.5"></span>
+						<span class="segment overweight" data-cutoff="25" style="flex-grow: 2"></span>
+						<span class="segment obese" style="flex-grow: 15"></span>
+					</div>
+					<p class="range"><span>Normal range <span id="range">50.37 - 62.61 kg</span></span></p>
+				</section>
+
+				<div class="switch" role="radiogroup" aria-label="BMI standard">
+					<span class="glass" aria-hidden="true"></span>
+					<label><input type="radio" form="bmi-form" name="scale" value="0" disabled><span>WHO</span></label>
+					<label><input type="radio" form="bmi-form" name="scale" value="1" checked disabled><span>Asia-Pacific</span></label>
+				</div>
+
+				<form id="bmi-form" autocomplete="off">
+					<div class="fields">
+						<div>
+							<label for="weight">
+								<span id="weight-label">Weight</span>
+								<span class="field">
+									<input type="number" id="weight" aria-labelledby="weight-label" aria-describedby="kg" min="0.01" step="0.01" inputmode="decimal" value="65" placeholder="e.g. 65" style="--characters: 2" required disabled>
+									<span id="kg">kg</span>
+								</span>
+							</label>
+							<div class="adjuster">
+								<input type="range" id="weight-slider" min="-100" max="100" value="0" disabled
+									aria-label="Adjust weight" aria-controls="weight" aria-describedby="slider-tip" aria-valuetext="65 kg">
+								<span class="track" aria-hidden="true">
+									<span class="ruler"></span>
+									<span class="thumb glass"></span>
+								</span>
+							</div>
+						</div>
+						<div>
+							<label for="height">
+								<span id="height-label">Height</span>
+								<span class="field">
+									<input type="number" id="height" aria-labelledby="height-label" aria-describedby="cm" min="0.01" step="0.01" inputmode="decimal" value="165" placeholder="e.g. 165" style="--characters: 3" required disabled>
+									<span id="cm">cm</span>
+								</span>
+							</label>
+							<div class="adjuster">
+								<input type="range" id="height-slider" min="-100" max="100" value="0" disabled
+									aria-label="Adjust height" aria-controls="height" aria-describedby="slider-tip" aria-valuetext="165 cm">
+								<span class="track" aria-hidden="true">
+									<span class="ruler"></span>
+									<span class="thumb glass"></span>
+								</span>
+							</div>
+						</div>
+					</div>
+					<div class="actions">
+						<p id="slider-tip">Tap a number to edit or drag to adjust.</p>
+						<button type="reset" disabled>
+							<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>
+							</svg>
+							Reset
+						</button>
+					</div>
+					<p id="error" role="alert" hidden>Use positive numbers with up to two decimal places.</p>
+					<noscript>Showing the default example. Enable JavaScript to update it.</noscript>
+					<p class="privacy">
+						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+							<rect x="5" y="10" width="14" height="11" rx="2.5"/>
+							<path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+						</svg>
+						Your measurements stay on this device.
+					</p>
+				</form>
+
+				<table id="results" aria-label="BMI results for both standards">
+					<thead>
+						<tr><th scope="col">Standard</th><th scope="col">Category</th><th scope="col">Normal range (kg)</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row" aria-current="false">WHO</th>
+							<td><span class="category normal">Normal</span></td>
+							<td title="50.36625 kg to under 68.0625 kg">50.37 - 68.06</td>
+						</tr>
+						<tr>
+							<th scope="row" aria-current="true">Asia-Pacific</th>
+							<td><span class="category overweight">Overweight</span></td>
+							<td title="50.36625 kg to under 62.6175 kg">50.37 - 62.61</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<a class="more" href="#about">
+				About BMI
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M12 3v17m-7-7 7 7 7-7"/>
+				</svg>
+			</a>
+		</section>
+
+		<section id="about" aria-labelledby="about-title">
+			<div class="explanation">
+				<h2 id="about-title">About BMI</h2>
+				<p>Body mass index (BMI) compares your weight with your height. It's a screening measure for adults.</p>
+				<details>
+					<summary>How BMI is calculated</summary>
+					<p>Divide your weight in kilograms by the square of your height in metres. For example, 65 kg at 1.65 m gives a BMI of 23.9 kg/m².</p>
+				</details>
+				<details>
+					<summary>How to read the ranges</summary>
+					<p>The <a href="https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index">WHO</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5571887/">Asia-Pacific</a> standards use different cutoffs. For example, a BMI of 24 falls in the normal category under WHO and the overweight category under Asia-Pacific.</p>
+					<p>The calculator uses your unrounded BMI. Each cutoff belongs to the higher category. The normal weight range shows the lowest and highest weights in that category for your height, in 0.01 kg steps.</p>
+				</details>
+				<details>
+					<summary>What BMI can tell you</summary>
+					<p>BMI cannot distinguish muscle from fat or determine a personal target weight. <a href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight">Children and teens need an age-specific assessment.</a></p>
+				</details>
+			</div>
+			<div class="reference">
+				<h3>Adult BMI categories</h3>
+				<table aria-label="Adult BMI ranges in kilograms per square metre">
+					<thead>
+						<tr><th>Category</th><th>WHO</th><th>Asia-Pacific</th></tr>
+					</thead>
+					<tbody id="categories">
+						<tr><td><span class="category underweight">Underweight</span></td><td>Below 18.5</td><td>Below 18.5</td></tr>
+						<tr><td><span class="category normal">Normal</span></td><td>18.5 to under 25</td><td>18.5 to under 23</td></tr>
+						<tr><td><span class="category overweight">Overweight</span></td><td>25 to under 30</td><td>23 to under 25</td></tr>
+						<tr><td><span class="category obese">Obese</span></td><td>30 or above</td><td>25 or above</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</main>
+	<footer>
+		<a href="https://luckysetiawan.github.io/">Lucky Setiawan <span aria-hidden="true">↗</span></a>
+		<a href="#calculator">Back to calculator <span aria-hidden="true">↑</span></a>
+	</footer>
+</body>
+</html>

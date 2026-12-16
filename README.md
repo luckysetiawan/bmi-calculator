@@ -1,31 +1,25 @@
 # BMI Calculator
 
-## About
+Open [index.html](index.html) in a browser. The calculator runs locally with plain HTML, CSS and JavaScript. It requires no package installation, build step, web server or external assets.
 
-BMI Calculator is a tool that can help you calculate your body mass index (BMI) then classify your weight status according to your BMI.
+The calculator and About BMI appear together on one scrolling page. The links `#calculator` and `#about` jump to each section.
 
-Although BMI is simple and widely used, there are several limitations to it that make it not perfect in assessing your health or body composition. For example, BMI is only calculated with height and weight. Therefore, it doesn't matter whether the majority of your weight came from muscle or fat, one can be classified as obese with a low fat percentage. So BMI is not suitable for someone with high muscle mass.
+The calculator opens with 65 kg, 165 cm, and the Asia-Pacific standard selected, showing a BMI of 23.9. Reset restores these defaults.
 
-## Setup
+Type your weight in kilograms and height in centimetres, or use the slider under each field. With the slider focused, use the arrow keys to adjust by 0.1 kg or 0.1 cm.
 
-Install dependencies
+Drag right to increase or left to decrease. The first 24 pixels of horizontal movement from where you press are neutral. Beyond that, the value keeps changing while you hold the slider. Pull farther to adjust faster. Move back into the neutral area or release to stop at the current value. If a field is empty, its slider starts from the default measurement.
 
-```bash
-npm install
-```
+The horizontal scale uses the same 10–40 BMI axis for both standards. Switching standards moves the category boundaries while the marker stays at your unrounded BMI. Outside the displayed interval, the marker points outward and the numerical reading still shows your BMI.
 
-## Run Development Server
+Your BMI, category, and normal weight range update as you type or drag. The calculator uses your unrounded BMI to determine the category. Measurements stay in the browser.
 
-Start a development server
-```bash
-npm run dev
-```
+Tap a standard, drag the selector, or use the arrow keys to switch standards. The comparison table always shows both WHO and Asia-Pacific results and updates with your measurements. **About BMI** contains the category table and expandable notes on the calculation, ranges, and limitations.
 
-## Create Production-ready App
+## Publish on GitHub Pages
 
-To create a production version of your app:
-```bash
-npm run build
-```
+1. Push the project to the `master` branch with `index.html` and `.nojekyll` in the repository root.
+2. In **Settings --> Pages --> Build and deployment**, set **Source** to **Deploy from a branch**.
+3. Select **master** and **/(root)**, then click **Save**.
 
-You can preview the production build with `npm run preview`.
+GitHub Pages publishes future pushes to `master` automatically. All local links are relative, so no repository name or base URL needs to be configured. See [GitHub's Pages guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-from-a-branch).
