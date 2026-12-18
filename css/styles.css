@@ -302,6 +302,7 @@ output [data-extra]::after {
 	letter-spacing: -.065em;
 }
 #classification { min-height: 1.25em; font-size: clamp(1.1rem, 4.8cqw, 1.55rem); letter-spacing: -.025em; }
+#classification .category { color: var(--accent); }
 .range { min-height: 1.25em; color: var(--secondary); font-size: clamp(.875rem, 3.5cqw, 1.06rem); }
 .range > span:not([hidden]) {
 	display: inline-flex;
@@ -327,6 +328,7 @@ output [data-extra]::after {
 	border-radius: 3px;
 	background: var(--accent);
 }
+.segment:not(.active)::before { opacity: .6; }
 .segment[data-cutoff]::after {
 	content: attr(data-cutoff);
 	position: absolute;
@@ -505,6 +507,7 @@ footer span { font-weight: 400; font-size: 1.2em; }
 	.more:hover .icon { transform: translateY(3px); }
 	#marker { transition: rotate .14s ease-out; }
 	.segment { transition: flex-grow .22s ease-out; }
+	.segment::before { transition: opacity .22s ease-out; }
 	details[open] > p { animation: appear .2s ease-out; }
 	@keyframes appear {
 		from { opacity: 0; transform: translateY(5px); }

@@ -258,7 +258,11 @@ function setupCalculator(form) {
 	function updateReading() {
 		if (!calculation) return;
 
-		showCategory(activeCategory, calculation.results[selected].classification);
+		const { classification } = calculation.results[selected];
+		showCategory(activeCategory, classification);
+		for (const segment of segments) {
+			segment.classList.toggle('active', segment.classList.contains(classification));
+		}
 		const bounds = rows[selected].range.textContent;
 		const unavailable = bounds === '-';
 		const label = unavailable ? '' : bounds + ' kg';
@@ -272,6 +276,7 @@ function setupCalculator(form) {
 		output.value = '-';
 		output.style.removeProperty('--digits');
 		activeCategory.replaceChildren();
+		for (const segment of segments) segment.classList.remove('active');
 		activeRange.textContent = '';
 		activeRange.parentElement.hidden = true;
 		for (const row of rows) {
