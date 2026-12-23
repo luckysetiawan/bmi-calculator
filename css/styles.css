@@ -1,4 +1,15 @@
 :root {
+	--shared-max-width: 90rem;
+	--shared-inset: max(
+		16px,
+		min(10%, calc(12% - 16px)),
+		env(safe-area-inset-left, 0px),
+		env(safe-area-inset-right, 0px)
+	);
+	--shared-width: min(
+		var(--shared-max-width),
+		calc(100% - 2 * var(--shared-inset))
+	);
 	color-scheme: only light;
 	--background: #F2F6F9;
 	--text: #182934;
@@ -16,11 +27,12 @@
 }
 
 * { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }
 body, h1, h2, h3, p { margin: 0; }
-body {
-	width: min(82%, 1280px);
+body { padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); }
+.shared-container {
+	width: var(--shared-width);
 	margin-inline: auto;
-	padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
 }
 button, input { color: inherit; font: inherit; }
 button { border: 0; background: none; padding: 0; cursor: pointer; }
@@ -38,44 +50,62 @@ a { color: inherit; text-underline-offset: .23em; }
 	stroke-linejoin: round;
 }
 
-/* The result comes first in the single-column layout. */
-#calculator {
-	display: grid;
-	min-height: 100vh;
-	min-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-	grid-template-rows: 1fr auto;
-	align-items: start;
-	padding-block: clamp(20px, 4svh, 64px) 24px;
-	row-gap: 12px;
+/* Application header */
+.app-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: 8px;
+	padding-block: 24px 20px;
+	border-bottom: 1px solid var(--line);
+	font-size: .875rem;
 }
-.workspace { width: min(100%, 34rem); margin-inline: auto; }
-.workspace header { text-align: center; margin-bottom: clamp(20px, 5svh, 52px); }
 h1, #about h2 {
-	font-size: clamp(2rem, min(10.5vw, 5.6svh), 3.5rem);
 	line-height: 1.06;
 	letter-spacing: -.06em;
 	font-weight: 550;
 }
-.intro {
-	margin-top: .4em;
-	font-size: clamp(.95rem, 2svh, 1.1rem);
-	color: var(--secondary);
-	text-wrap: pretty;
+h1 {
+	flex-basis: 100%;
+	font-size: clamp(1.875rem, min(9.6vw, 2rem + 2.4vw), 4.75rem);
 }
-.more, .actions, button, .privacy, footer, footer a {
+.app-header a, .app-header button, footer a {
 	display: flex;
 	align-items: center;
-}
-.more, footer a {
+	gap: .375em;
+	min-height: 44px;
 	color: var(--secondary);
-	font-size: .91rem;
 	text-decoration: none;
-	gap: .65em;
 }
-.more { justify-self: center; padding: 8px 10px; }
+.app-header .byline { gap: .25em; }
+.header-actions {
+	display: flex;
+	gap: clamp(12px, 4vw, 32px);
+	margin-left: auto;
+}
+
+/* The source order puts results first on phones and tablets. */
+.workspace, #about {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+}
+.workspace { padding-block: clamp(24px, 3.25svh, 30px) clamp(56px, 8vw, 112px); }
+.workspace h2 {
+	color: var(--secondary);
+	font-size: clamp(1rem, 1.5vw, 1.2rem);
+	line-height: 1.25;
+	font-weight: 400;
+	letter-spacing: -.02em;
+}
 
 /* Measurements */
-form { margin-top: clamp(20px, 3.5svh, 40px); }
+#bmi-form {
+	width: min(100%, 35rem);
+	margin: clamp(28px, 4svh, 48px) auto 0;
+	text-align: center;
+}
+#measurements-title { display: none; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9%; }
 .fields label { display: block; text-align: center; font-size: 1rem; color: var(--secondary); cursor: text; }
 .field {
@@ -102,6 +132,7 @@ form { margin-top: clamp(20px, 3.5svh, 40px); }
 	caret-color: var(--accent);
 	text-align: center;
 	min-width: 0;
+	min-height: 44px;
 	margin: 0;
 	padding: 0;
 	background: transparent;
@@ -253,12 +284,19 @@ form { margin-top: clamp(20px, 3.5svh, 40px); }
 }
 .adjuster input:focus-visible + .track .thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
 .fields label:focus-within + .adjuster .ruler { --rail: var(--accent); opacity: 1; }
-#slider-tip { color: var(--secondary); font-size: .875rem; line-height: 1.45; text-wrap: balance; }
+#slider-tip { margin-top: 12px; color: var(--secondary); font-size: .875rem; line-height: 1.45; text-wrap: balance; }
 #error, noscript { color: var(--alert); margin-top: 16px; }
-.actions { justify-content: space-between; gap: 12px; }
-.privacy { margin-top: 12px; font-size: .875rem; line-height: 1.45; color: var(--secondary); gap: 7px; }
+.privacy {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	margin-top: 10px;
+	font-size: .875rem;
+	line-height: 1.45;
+	color: var(--secondary);
+}
 .privacy .icon { width: 1.15em; }
-button[type="reset"] { gap: 8px; flex: none; min-height: 44px; color: var(--secondary); font-size: .94rem; }
 
 /* Reading and horizontal BMI scale */
 .result {
@@ -272,12 +310,6 @@ button[type="reset"] { gap: 8px; flex: none; min-height: 44px; color: var(--seco
 .normal { --category-color: #216757; }
 .overweight { --category-color: #89540F; }
 .obese { --category-color: var(--alert); }
-.result h2 {
-	color: var(--secondary);
-	font-size: clamp(.9rem, 3.65cqw, 1.2rem);
-	font-weight: 400;
-	letter-spacing: -.02em;
-}
 output {
 	--size: min(24cqw, clamp(4rem, 15svh, 7.5rem));
 	display: block;
@@ -388,7 +420,9 @@ output [data-extra]::after {
 .switch label { position: relative; cursor: pointer; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .switch label span {
-	display: block;
+	display: grid;
+	place-items: center;
+	min-height: 44px;
 	padding-block: .55em;
 	border-radius: 99px;
 	color: var(--secondary);
@@ -415,7 +449,7 @@ th { color: var(--secondary); font-weight: 400; }
 thead th { font-size: max(.8125rem, .88em); }
 th:first-child, td:first-child { padding-left: 0; }
 th:last-child, td:last-child { padding-right: 0; text-align: right; }
-#results { align-self: start; margin-top: clamp(16px, 2.5svh, 24px); font-size: .9375rem; }
+#results { margin-top: clamp(32px, 4.5svh, 48px); font-size: clamp(.875rem, 1.3vw, .9375rem); }
 #results th, #results td { padding-block: 10px; }
 #results th:first-child { width: 28%; white-space: nowrap; }
 #results th[aria-current="true"] { color: var(--accent); font-weight: 600; }
@@ -443,32 +477,34 @@ summary::after {
 }
 details[open] > summary::after { transform: translateY(.12em) rotate(225deg); }
 #about {
-	display: grid;
-	grid-template-columns: 49% 46%;
-	justify-content: space-between;
 	border-top: 1px solid var(--line);
-	padding-block: clamp(72px, 10vw, 170px);
-	align-items: start;
+	padding-block: clamp(56px, 8vw, 112px);
+	row-gap: 48px;
 }
-#about h2 { margin-left: -.048em; font-size: min(4.2vw, 4rem); margin-bottom: .5em; }
+#about h2 { font-size: clamp(2rem, 5vw, 4rem); margin-bottom: .5em; }
 #about h3 { font-weight: 500; font-size: clamp(1.5rem, 2.25vw, 2.2rem); letter-spacing: -.045em; line-height: 1.2; }
-.explanation { max-width: 28rem; }
-#about p { color: var(--secondary); text-wrap: pretty; }
+#about p { max-width: 55ch; color: var(--secondary); text-wrap: pretty; }
 .explanation > p { margin-bottom: 2em; font-size: 1.06rem; }
 #about details { border-top: 1px solid var(--line); }
 #about summary { padding: 15px 4px 15px 0; }
 #about details p { margin-bottom: 1.25em; font-size: .95rem; }
 #about a { color: var(--accent); text-decoration-color: var(--secondary); }
-.reference table { margin-top: 24px; }
-footer { border-top: 1px solid var(--line); justify-content: space-between; padding-block: 36px; }
-footer .home { min-height: 44px; }
-footer .home img { width: clamp(6rem, 10vw, 7.5rem); }
+.reference p { margin-top: .5em; }
+.reference table { margin-top: 24px; font-size: clamp(.875rem, 1.3vw, 1rem); }
+footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 8px;
+	border-top: 1px solid var(--line);
+	padding-block: 24px;
+	font-size: .875rem;
+}
 footer span { font-weight: 400; font-size: 1.2em; }
 
 @media (hover: hover) {
 	.fields label:hover input:not(:focus) { border-bottom-color: var(--secondary); }
-	.more:hover, footer a:hover, button[type="reset"]:hover, .switch label span:hover, summary:hover { color: var(--accent); }
-	footer .home:hover { opacity: .8; }
+	.app-header a:hover, .app-header button:hover, footer a:hover, .switch label span:hover, summary:hover { color: var(--accent); }
 	.adjuster:hover .ruler { opacity: 1; }
 	.adjuster:hover .track:not(.held) .thumb { --tint: rgb(220 234 243 / 94%); }
 	#about a:hover { color: var(--text); text-decoration-color: currentColor; }
@@ -509,8 +545,7 @@ footer span { font-weight: 400; font-size: 1.2em; }
 	.switch.held label:last-of-type { scale: calc(1 + .06 * var(--progress)); }
 	button, a, summary, .fields label, .field span, .switch label span { transition: color .2s, text-decoration-color .2s; }
 	.field input { transition: border-color .18s; }
-	.more .icon, summary::after { transition: transform .25s ease; }
-	.more:hover .icon { transform: translateY(3px); }
+	summary::after { transition: transform .25s ease; }
 	#marker { transition: rotate .14s ease-out; }
 	.segment { transition: flex-grow .22s ease-out; }
 	.segment::before { transition: opacity .22s ease-out; }
@@ -537,118 +572,55 @@ footer span { font-weight: 400; font-size: 1.2em; }
 	.thumb::before, .glass::after { display: none; }
 }
 
-@media (max-width: 1100px) {
-	body { width: 88%; }
-	.explanation { max-width: 94%; }
-	.reference table, #results { font-size: .875rem; }
-}
-
-/* Keep the calculator and reference columns aligned on desktop. */
-@media (min-width: 881px) and (min-height: 621px), (min-width: 1024px) {
-	#calculator { padding-block: clamp(32px, 30svh - 7.5rem, 224px) 4svh; }
-	.workspace {
+@media (min-width: 960px) {
+	.app-header {
 		display: grid;
-		width: 100%;
-		grid-template-columns: 49% 46%;
-		grid-template-areas:
-			"heading result"
-			"inputs  result"
-			".       standard"
-			".       comparison";
-		justify-content: space-between;
+		grid-template-columns: minmax(0, 1fr) auto;
+		padding-top: clamp(32px, 5svh, 64px);
+		font-size: .9375rem;
 	}
-	.workspace header { grid-area: heading; align-self: end; text-align: left; margin: 0; }
-	h1 { font-size: min(4.95vw, 4.8rem); margin-left: -.048em; }
-	.intro { margin-top: .85em; font-size: clamp(1rem, 1.35vw, 1.15rem); }
-	form { grid-area: inputs; align-self: start; max-width: min(94%, 28rem); margin-top: clamp(36px, 7svh, 76px); }
-	.field { --input-size: clamp(2rem, 2.8vw, 2.75rem); }
-	.result { grid-area: result; align-self: center; }
+	.byline { justify-self: start; }
+	.header-actions { grid-column: 2; grid-row: 1 / 3; }
+	.workspace, #about {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: clamp(40px, 6vw, 110px);
+	}
+	.workspace {
+		padding-top: clamp(36px, 6svh, 72px);
+		grid-template-areas:
+			"inputs result"
+			"inputs standard"
+			"inputs comparison";
+	}
+	#bmi-form { grid-area: inputs; margin-top: 0; }
+	#measurements-title { display: block; margin-bottom: clamp(32px, 5svh, 56px); }
+	.field { --input-size: clamp(2rem, 3.2vw, 3rem); }
+	#slider-tip { margin-top: clamp(20px, 3svh, 36px); }
+	.result { grid-area: result; }
 	#bmi-scale { margin-bottom: clamp(48px, 7.5svh, 60px); }
 	.switch { grid-area: standard; }
-	#results { grid-area: comparison; }
+	#results { grid-area: comparison; margin-top: clamp(16px, 2.5svh, 24px); }
 }
 
-@media (max-width: 880px), (max-width: 1023px) and (max-height: 620px) {
-	body { width: min(100% - 48px, 550px); }
-	#about { grid-template-columns: 100%; padding-block: 62px; row-gap: 48px; }
-	#about h2 { font-size: min(9vw, 3rem); }
-	.explanation { max-width: none; }
-	footer { flex-wrap: wrap; row-gap: 24px; }
-	.privacy { margin-top: 10px; justify-content: center; }
-	#results { margin-top: clamp(32px, 4.5svh, 48px); }
-	#results th, #results td { padding-block: 11px; }
-}
-
-/* Let the comparison scroll naturally on short screens. */
 @media (max-width: 567px) {
-	body { width: calc(100% - clamp(32px, 10.9vw, 56px)); }
-	#calculator { padding-top: clamp(22px, 4svh, 42px); row-gap: 24px; }
-	.workspace header { margin-bottom: clamp(26px, 4svh, 40px); }
-	.intro, .explanation > p { font-size: 1rem; }
+	.explanation > p { font-size: 1rem; }
 	.result { margin-bottom: clamp(22px, 3svh, 32px); }
-	.result h2, .range { font-size: .9375rem; }
+	.range { font-size: .9375rem; }
 	#classification { font-size: 1.25rem; }
 	#bmi-scale { margin-block: clamp(28px, 4.2svh, 42px) clamp(46px, 5.5svh, 56px); }
 	.switch { font-size: .9375rem; }
-	form { margin-top: clamp(28px, 3.6svh, 38px); }
 	.fields { gap: clamp(16px, 6vw, 32px); }
 	.field { --gap: 6px; --input-size: clamp(1.75rem, 8.6vw, 2.5rem); }
 	.field span { font-size: 1rem; }
-	footer a { font-size: .875rem; }
-}
-
-@media (max-width: 390px) {
-	body { width: calc(100% - 36px); }
-	.field { --gap: 4px; }
-	.privacy { font-size: .8125rem; }
-	footer a { font-size: .8125rem; gap: 4px; }
-}
-
-/* Landscape keeps the whole form together, even when height is limited. */
-@media (min-width: 568px) and (max-width: 1023px) and (max-height: 620px) {
-	body {
-		--gutter: max(3vw, env(safe-area-inset-left), env(safe-area-inset-right));
-		width: calc(100% - 2 * var(--gutter));
-	}
-	#calculator { padding-block: clamp(16px, 4svh, 32px) 24px; row-gap: 20px; }
-	.workspace {
-		width: min(100%, 56rem);
-		display: grid;
-		grid-template-columns: 45% 51%;
-		grid-template-areas:
-			"heading    result"
-			"standard   result"
-			"comparison inputs";
-		justify-content: space-between;
-		align-items: start;
-	}
-	.workspace header { grid-area: heading; align-self: end; margin-bottom: 20px; }
-	h1 { font-size: min(5vw, 2.8rem); }
-	.intro { font-size: .9375rem; }
-	.result { grid-area: result; margin-bottom: 18px; }
-	.result h2 { font-size: 1rem; }
-	.range { font-size: .9375rem; }
-	output { margin-block: 5px; }
-	#bmi-scale { margin-block: 22px 36px; }
-	.switch { grid-area: standard; }
-	form { grid-area: inputs; margin-top: 0; }
-	#results { grid-area: comparison; margin-top: 0; }
-	.fields { gap: 16px; }
-	.fields label { line-height: 1.35; }
-	.field { --gap: 4px; --input-size: clamp(1.6rem, 4.5vw, 2rem); min-height: 44px; margin-top: 0; }
-	.field span { font-size: 1rem; }
-	.adjuster { margin-top: 0; }
-	.actions { gap: 8px; }
-	.privacy { font-size: .8125rem; margin-top: 4px; }
-	#about { max-width: 34rem; margin-inline: auto; }
-}
-
-@media (max-width: 567px), (max-width: 1023px) and (max-height: 620px) {
 	th, td { padding: 12px 4px; }
 }
 
-@media (max-width: 364px), (min-width: 568px) and (max-width: 720px) and (max-height: 620px) {
-	.intro { font-size: .9375rem; }
+@media (max-width: 390px) {
+	.field { --gap: 4px; }
+	.privacy, footer { font-size: .8125rem; }
+}
+
+@media (max-width: 364px) {
 	.field { --unit: 1.25rem; }
 	.field span { font-size: .9375rem; }
 	.field input::placeholder { font-size: .7em; }
@@ -658,7 +630,7 @@ footer span { font-weight: 400; font-size: 1.2em; }
 }
 
 @media (max-width: 567px) and (max-height: 640px) {
-	.workspace header, .result { margin-bottom: 20px; }
+	.result { margin-bottom: 20px; }
 	#bmi-scale { margin-block: 24px 38px; }
-	form { margin-top: 22px; }
+	#bmi-form { margin-top: 22px; }
 }

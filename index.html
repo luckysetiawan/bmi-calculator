@@ -15,12 +15,27 @@
 <body>
 	<main>
 		<section id="calculator" aria-labelledby="title">
-			<div class="workspace">
-				<header>
-					<h1 id="title">BMI Calculator</h1>
-					<p class="intro">Compare two standards for adult BMI.</p>
-				</header>
+			<header class="app-header shared-container">
+				<h1 id="title">BMI Calculator</h1>
+				<a class="byline" href="https://luckysetiawan.github.io/">by Lucky Setiawan <span aria-hidden="true">↗</span></a>
+				<div class="header-actions">
+					<a href="#about">
+						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="12" cy="12" r="9"/>
+							<path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .75-1.5 1.1-1.5 2.5M12 17h.01"/>
+						</svg>
+						Help
+					</a>
+					<button type="reset" form="bmi-form" id="reset-button" disabled>
+						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>
+						</svg>
+						Reset
+					</button>
+				</div>
+			</header>
 
+			<div class="workspace shared-container">
 				<section class="result" aria-labelledby="result-title">
 					<h2 id="result-title">Your BMI</h2>
 					<output id="bmi" for="weight height" aria-label="BMI in kilograms per square metre" style="--digits: 4">23.9</output>
@@ -41,7 +56,8 @@
 					<label><input type="radio" form="bmi-form" name="scale" value="1" checked disabled><span>Asia-Pacific</span></label>
 				</div>
 
-				<form id="bmi-form" autocomplete="off">
+				<form id="bmi-form" autocomplete="off" aria-labelledby="measurements-title">
+					<h2 id="measurements-title">Measurements</h2>
 					<div class="fields">
 						<div>
 							<label for="weight">
@@ -78,15 +94,7 @@
 							</div>
 						</div>
 					</div>
-					<div class="actions">
-						<p id="slider-tip">Tap a number to edit or drag to adjust.</p>
-						<button type="reset" disabled>
-							<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-								<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>
-							</svg>
-							Reset
-						</button>
-					</div>
+					<p id="slider-tip">Tap a number to edit or drag to adjust.</p>
 					<p id="error" role="alert" hidden>Use positive numbers with up to two decimal places.</p>
 					<noscript>Showing the default example. Enable JavaScript to update it.</noscript>
 					<p class="privacy">
@@ -116,15 +124,9 @@
 					</tbody>
 				</table>
 			</div>
-			<a class="more" href="#about">
-				About BMI
-				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M12 3v17m-7-7 7 7 7-7"/>
-				</svg>
-			</a>
 		</section>
 
-		<section id="about" aria-labelledby="about-title">
+		<section id="about" class="shared-container" aria-labelledby="about-title">
 			<div class="explanation">
 				<h2 id="about-title">About BMI</h2>
 				<p>Body mass index (BMI) compares your weight with your height. It's a screening measure for adults.</p>
@@ -144,6 +146,7 @@
 			</div>
 			<div class="reference">
 				<h3>Adult BMI categories</h3>
+				<p>Compare two standards for adult BMI.</p>
 				<table aria-label="Adult BMI ranges in kilograms per square metre">
 					<thead>
 						<tr><th>Category</th><th>WHO</th><th>Asia-Pacific</th></tr>
@@ -158,10 +161,8 @@
 			</div>
 		</section>
 	</main>
-	<footer>
-		<a class="home" href="https://luckysetiawan.github.io/">
-			<img src="images/intro-name-mobile.svg" alt="Lucky Setiawan home">
-		</a>
+	<footer class="shared-container">
+		<a href="https://luckysetiawan.github.io/">Back to portfolio <span aria-hidden="true">↗</span></a>
 		<a href="#calculator">Back to calculator <span aria-hidden="true">↑</span></a>
 	</footer>
 </body>

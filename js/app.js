@@ -224,6 +224,7 @@ function setupScaleDrag(control) {
 
 function setupCalculator(form) {
 	const { weight, height } = form.elements;
+	const resetButton = form.elements.namedItem('reset-button');
 	const output = document.querySelector('#bmi');
 	const activeCategory = document.querySelector('#classification');
 	const activeRange = document.querySelector('#range');
@@ -357,9 +358,7 @@ function setupCalculator(form) {
 			updateScale();
 			updateResult();
 		});
-		if (form.querySelector('button[type="reset"]').matches(':focus-visible')) {
-			weight.focus({ preventScroll: true });
-		}
+		if (resetButton.matches(':focus-visible')) weight.focus();
 	});
 	setupScaleDrag(scaleSwitch);
 	scaleSwitch.addEventListener('change', updateScale);
