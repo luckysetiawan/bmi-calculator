@@ -457,12 +457,14 @@ details[open] > summary::after { transform: translateY(.12em) rotate(225deg); }
 #about a { color: var(--text); text-decoration-color: #777; }
 .reference table { margin-top: 24px; }
 footer { border-top: 1px solid var(--line); justify-content: space-between; padding-block: 36px; }
-footer a:first-child { font-weight: 700; text-transform: uppercase; letter-spacing: -.045em; color: var(--text); }
+footer .home { min-height: 44px; }
+footer .home img { width: clamp(6rem, 10vw, 7.5rem); }
 footer span { font-weight: 400; font-size: 1.2em; }
 
 @media (hover: hover) {
 	.fields label:hover input:not(:focus) { border-bottom-color: var(--muted); }
 	.more:hover, footer a:hover, button[type="reset"]:hover, .switch label span:hover, summary:hover { color: white; }
+	footer .home:hover { opacity: .8; }
 	.adjuster:hover .ruler { opacity: 1; }
 	.adjuster:hover .track:not(.held) .thumb { --tint: rgb(225 233 245 / 29%); }
 	#about a:hover { text-decoration-color: currentColor; }
