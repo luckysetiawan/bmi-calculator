@@ -42,6 +42,16 @@ function scalePosition(bmi) {
 	return 100 * (value - scaleMin) / (scaleMax - scaleMin);
 }
 
+// Read the original text before the browser can interpret a comma as a grouping separator.
+// Keep blank fields (null) distinct from invalid entries (NaN).
+function parseMeasurement(text) {
+	const decimal = text.trim().replace(',', '.');
+	if (!decimal) return null;
+	if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(decimal)) return NaN;
+	const value = Number(decimal);
+	return isMeasurement(value) ? value : NaN;
+}
+
 function setupGlass(control) {
 	let last, pull;
 	return {
@@ -77,18 +87,23 @@ function setupSlider(field, unit) {
 	function describeValue() {
 		// Allow for the narrower decimal point when fitting a long measurement.
 		const value = field.value;
-		const digits = value.length - (value.includes('.') ? .5 : 0);
+		const digits = value.length - (/[.,]/.test(value) ? .5 : 0);
 		setStyle(field, '--characters', digits || 4);
 		const description = value ? value + ' ' + unit : 'Not set';
 		if (slider.getAttribute('aria-valuetext') !== description) slider.setAttribute('aria-valuetext', description);
 	}
 
-	function adjust(tenths) {
-		const current = field.valueAsNumber > 0 ? field.valueAsNumber : Number(field.defaultValue);
-		// Add tenths without losing a hundredth entered by hand.
-		const next = Math.max(1, Math.round(current * 100) + tenths * 10) / 100;
-		if (next === field.valueAsNumber) return;
-		field.value = next;
+	function adjust(hundredths) {
+		const current = parseMeasurement(field.value) ?? Number(field.defaultValue);
+		if (!Number.isFinite(current)) return;
+		const next = Math.max(1, Math.round(current * 100) + hundredths) / 100;
+		if (next === current) return;
+		// Keep a comma through whole-number steps during a continuous drag.
+		if (field.value.includes(',')) {
+			field.value = (Number.isInteger(next) ? next.toFixed(1) : String(next)).replace('.', ',');
+		} else {
+			field.value = String(next);
+		}
 		field.dispatchEvent(new Event('input', { bubbles: true }));
 	}
 
@@ -99,9 +114,9 @@ function setupSlider(field, unit) {
 		drag.lastTime = time;
 		drag.pending += drag.speed * elapsed;
 		const steps = Math.trunc(drag.pending);
-		if (steps) adjust(steps);
+		if (steps) adjust(steps * 10);
 		drag.pending -= steps;
-		if (drag.speed < 0 && field.valueAsNumber <= Number(field.min)) return;
+		if (drag.speed < 0 && parseMeasurement(field.value) === .01) return;
 
 		if (motion.matches) {
 			drag.ticksPerSecond ??= Math.sign(drag.speed) * Math.sqrt(Math.abs(drag.speed));
@@ -150,7 +165,7 @@ function setupSlider(field, unit) {
 		if (direction !== Math.sign(drag.speed)) {
 			cancelAnimationFrame(drag.frame);
 			if (direction) {
-				adjust(direction);
+				adjust(direction * 10);
 				drag.pending = 0;
 				drag.lastTime = performance.now();
 				drag.frame = requestAnimationFrame(tick);
@@ -169,7 +184,13 @@ function setupSlider(field, unit) {
 	slider.addEventListener('input', () => {
 		const direction = Math.sign(slider.valueAsNumber);
 		slider.value = 0;
-		if (!drag && direction) adjust(direction);
+		if (!drag && direction) adjust(direction * 10);
+	});
+	// Preserve the number field's 0.01 keyboard step independently of the slider.
+	field.addEventListener('keydown', event => {
+		if (event.isComposing || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+		event.preventDefault();
+		adjust(event.key === 'ArrowUp' ? 1 : -1);
 	});
 	slider.addEventListener('blur', stop);
 	window.addEventListener('blur', stop);
@@ -311,11 +332,24 @@ function setupCalculator(form) {
 		output.replaceChildren(exact, formatted);
 	}
 
+	function readField(field) {
+		const value = parseMeasurement(field.value);
+		const invalid = Number.isNaN(value);
+		if (invalid !== field.hasAttribute('aria-invalid')) {
+			if (invalid) field.setAttribute('aria-invalid', 'true');
+			else field.removeAttribute('aria-invalid');
+			field.setCustomValidity(invalid ? error.textContent : '');
+		}
+		return value;
+	}
+
 	function updateResult() {
-		const next = calculateBMI(weight.valueAsNumber, height.valueAsNumber);
+		const kg = readField(weight);
+		const cm = readField(height);
+		const next = calculateBMI(kg, cm);
 		if (!next) {
 			clearResult();
-			const hideError = !weight.value || !height.value;
+			const hideError = (kg === null || cm === null) && !Number.isNaN(kg) && !Number.isNaN(cm);
 			if (error.hidden !== hideError) error.hidden = hideError;
 			return;
 		}
@@ -351,6 +385,17 @@ function setupCalculator(form) {
 	setupSlider(height, 'cm');
 	weight.addEventListener('input', updateResult);
 	height.addEventListener('input', updateResult);
+	form.addEventListener('keydown', event => {
+		if (event.key !== 'Enter' || event.isComposing) return;
+		if (event.target !== weight && event.target !== height) return;
+		event.preventDefault();
+		if (event.target === weight) {
+			height.focus();
+			height.select();
+		} else {
+			height.blur();
+		}
+	});
 	form.addEventListener('submit', event => event.preventDefault());
 	form.addEventListener('reset', () => {
 		// The browser restores the standard and measurements after the reset event.
@@ -368,3 +413,20 @@ function setupCalculator(form) {
 }
 
 setupCalculator(document.querySelector('#bmi-form'));
+
+// Support browsers with native dialogs but without declarative dialog commands.
+const helpButton = document.getElementById('help-button');
+const helpDialog = document.getElementById('help-dialog');
+helpDialog.addEventListener('close', () => helpButton.focus({ preventScroll: true }));
+if (!('commandForElement' in helpButton)) {
+	helpButton.addEventListener('click', () => helpDialog.showModal());
+}
+if (!('closedBy' in helpDialog)) {
+	helpDialog.addEventListener('click', event => {
+		if (event.target !== helpDialog) return;
+		const { left, right, top, bottom } = helpDialog.getBoundingClientRect();
+		if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+			helpDialog.close();
+		}
+	});
+}

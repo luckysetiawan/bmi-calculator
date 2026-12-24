@@ -19,13 +19,13 @@
 				<h1 id="title">BMI Calculator</h1>
 				<a class="byline" href="https://luckysetiawan.github.io/">by Lucky Setiawan <span aria-hidden="true">↗</span></a>
 				<div class="header-actions">
-					<a href="#about">
+					<button type="button" id="help-button" aria-haspopup="dialog" aria-controls="help-dialog" commandfor="help-dialog" command="show-modal">
 						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
 							<circle cx="12" cy="12" r="9"/>
 							<path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .75-1.5 1.1-1.5 2.5M12 17h.01"/>
 						</svg>
 						Help
-					</a>
+					</button>
 					<button type="reset" form="bmi-form" id="reset-button" disabled>
 						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
 							<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>
@@ -56,14 +56,14 @@
 					<label><input type="radio" form="bmi-form" name="scale" value="1" checked disabled><span>Asia-Pacific</span></label>
 				</div>
 
-				<form id="bmi-form" autocomplete="off" aria-labelledby="measurements-title">
+				<form id="bmi-form" autocomplete="off" autocapitalize="off" spellcheck="false" aria-labelledby="measurements-title">
 					<h2 id="measurements-title">Measurements</h2>
 					<div class="fields">
 						<div>
 							<label for="weight">
 								<span id="weight-label">Weight</span>
 								<span class="field">
-									<input type="number" id="weight" aria-labelledby="weight-label" aria-describedby="kg" min="0.01" step="0.01" inputmode="decimal" value="65" placeholder="e.g. 65" style="--characters: 2" required disabled>
+									<input type="text" id="weight" aria-labelledby="weight-label" aria-describedby="kg" aria-errormessage="error" inputmode="decimal" enterkeyhint="next" value="65" placeholder="e.g. 65" style="--characters: 2" required disabled>
 									<span id="kg">kg</span>
 								</span>
 							</label>
@@ -80,7 +80,7 @@
 							<label for="height">
 								<span id="height-label">Height</span>
 								<span class="field">
-									<input type="number" id="height" aria-labelledby="height-label" aria-describedby="cm" min="0.01" step="0.01" inputmode="decimal" value="165" placeholder="e.g. 165" style="--characters: 3" required disabled>
+									<input type="text" id="height" aria-labelledby="height-label" aria-describedby="cm" aria-errormessage="error" inputmode="decimal" enterkeyhint="done" value="165" placeholder="e.g. 165" style="--characters: 3" required disabled>
 									<span id="cm">cm</span>
 								</span>
 							</label>
@@ -95,7 +95,7 @@
 						</div>
 					</div>
 					<p id="slider-tip">Tap a number to edit or drag to adjust.</p>
-					<p id="error" role="alert" hidden>Use positive numbers with up to two decimal places.</p>
+					<p id="error" role="alert" hidden>Use positive numbers with up to two decimal places, such as 72.5 or 72,5.</p>
 					<noscript>Showing the default example. Enable JavaScript to update it.</noscript>
 					<p class="privacy">
 						<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -125,27 +125,34 @@
 				</table>
 			</div>
 		</section>
+	</main>
 
-		<section id="about" class="shared-container" aria-labelledby="about-title">
-			<div class="explanation">
-				<h2 id="about-title">About BMI</h2>
-				<p>Body mass index (BMI) compares your weight with your height. It's a screening measure for adults.</p>
-				<details>
-					<summary>How BMI is calculated</summary>
-					<p>Divide your weight in kilograms by the square of your height in metres. For example, 65 kg at 1.65 m gives a BMI of 23.9 kg/m².</p>
-				</details>
-				<details>
-					<summary>How to read the ranges</summary>
-					<p>The <a href="https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index">WHO</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5571887/">Asia-Pacific</a> standards use different cutoffs. For example, a BMI of 24 falls in the normal category under WHO and the overweight category under Asia-Pacific.</p>
-					<p>The calculator uses your unrounded BMI. Each cutoff belongs to the higher category. The normal weight range shows the lowest and highest weights in that category for your height, in 0.01 kg steps.</p>
-				</details>
-				<details>
-					<summary>What BMI can tell you</summary>
-					<p>BMI cannot distinguish muscle from fat or determine a personal target weight. <a href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight">Children and teens need an age-specific assessment.</a></p>
-				</details>
-			</div>
-			<div class="reference">
-				<h3>Adult BMI categories</h3>
+	<dialog id="help-dialog" aria-labelledby="help-title" closedby="any">
+		<form method="dialog">
+			<header>
+				<h2 id="help-title">Help</h2>
+				<button class="help-close" aria-label="Close" autofocus>
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M6 6l12 12M18 6 6 18"/>
+					</svg>
+				</button>
+			</header>
+			<p>Body mass index (BMI) compares your weight with your height. It's a screening measure for adults.</p>
+			<ol>
+				<li><strong>Enter your measurements.</strong> Type your weight (kg) and height (cm), or drag and hold a slider.</li>
+				<li><strong>Choose a standard.</strong> Switch between WHO and Asia-Pacific to see how the cutoffs change.</li>
+			</ol>
+			<details>
+				<summary>How BMI is calculated</summary>
+				<p>Divide your weight in kilograms by the square of your height in metres. For example, 65 kg at 1.65 m gives a BMI of 23.9 kg/m².</p>
+			</details>
+			<details>
+				<summary>How to read the ranges</summary>
+				<p>The <a href="https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index">WHO</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5571887/">Asia-Pacific</a> standards use different cutoffs. For example, a BMI of 24 falls in the normal category under WHO and the overweight category under Asia-Pacific.</p>
+				<p>The calculator uses your unrounded BMI. Each cutoff belongs to the higher category. The normal weight range shows the lowest and highest weights in that category for your height, in 0.01 kg steps.</p>
+			</details>
+			<details>
+				<summary>Adult BMI categories</summary>
 				<p>Compare two standards for adult BMI.</p>
 				<table aria-label="Adult BMI ranges in kilograms per square metre">
 					<thead>
@@ -158,12 +165,13 @@
 						<tr><td><span class="category obese">Obese</span></td><td>30 or above</td><td>25 or above</td></tr>
 					</tbody>
 				</table>
-			</div>
-		</section>
-	</main>
-	<footer class="shared-container">
-		<a href="https://luckysetiawan.github.io/">Back to portfolio <span aria-hidden="true">↗</span></a>
-		<a href="#calculator">Back to calculator <span aria-hidden="true">↑</span></a>
-	</footer>
+			</details>
+			<details>
+				<summary>What BMI can tell you</summary>
+				<p>BMI cannot distinguish muscle from fat or determine a personal target weight. <a href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight">Children and teens need an age-specific assessment.</a></p>
+			</details>
+			<button class="help-done">Got it</button>
+		</form>
+	</dialog>
 </body>
 </html>
